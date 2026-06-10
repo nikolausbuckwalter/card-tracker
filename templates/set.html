@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ set['name'] }} - Details</title>
+    <style>
+        /* Light/Dark Theme Support */
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+            --card-bg: white;
+            --link-color: #333;
+        }
+        .dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --link-color: #81c784;
+        }
+
+        body { font-family: sans-serif; background-color: var(--bg-color); color: var(--text-color); padding: 20px; max-width: 1200px; margin: auto; transition: 0.3s; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card-container { background: var(--card-bg); padding: 10px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3); transition: 0.2s; }
+        .card-image { max-width: 100%; height: auto; border-radius: 5px; }
+        
+        /* Fades out the entire container if you own NEITHER version */
+        .unowned { opacity: 0.4; filter: grayscale(50%); }
+        .unowned:hover { opacity: 0.8; filter: grayscale(0%); }
+
+        .btn-group { display: flex; justify-content: space-around; margin-top: 10px; }
+        .add-btn { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 12px; font-weight: bold; color: white;}
+        .btn-normal { background-color: #4CAF50; }
+        .btn-normal:hover { background-color: #45a049; }
+        .btn-reverse { background-color: #9C27B0; }
+        .btn-reverse:hover { background-color: #7B1FA2; }
+        
+        .badges { display: flex; justify-content: center; gap: 5px; margin-top: 5px;}
+        .badge { padding: 3px 6px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+        .badge-normal { background-color: #2196F3; }
+        .badge-reverse { background-color: #9C27B0; }
+        
+        .theme-btn { padding: 10px 15px; cursor: pointer; border-radius: 4px; border: 1px solid var(--text-color); background: var(--card-bg); color: var(--text-color); font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>{{ set['name'] }}</h1>
+            <p>Total Cards in Set: {{ set['total'] }}</p>
+        </div>
+        <div>
+            <button class="theme-btn" onclick="toggleTheme()" style="margin-right: 15px;">🌗 Theme</button>
+            <a href="/" style="font-size: 18px; text-decoration: none; color: var(--link-color);">&larr; Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="grid-container">
+        {% for card in cards %}
+        <!-- Dynamically applies the 'unowned' class if BOTH quantities are 0 -->
+        <div class="card-container {% if card['normal_qty'] == 0 and card['reverse_qty'] == 0 %}unowned{% endif %}">
+            <img src="{{ card['image_url'] }}" alt="{{ card['name'] }}" class="card-image">
+            <h4>{{ card['name'] }}</h4>
+            <p style="font-size: 14px; color: gray;">#{{ card['number'] }} | {{ card['rarity'] }}</p>
+            
+            <div class="badges">
+                {% if card['normal_qty'] > 0 %}
+                    <span class="badge badge-normal">Norm: {{ card['normal_qty'] }}</span>
+                {% endif %}
+                {% if card['reverse_qty'] > 0 %}
+                    <span class="badge badge-reverse">Rev: {{ card['reverse_qty'] }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="btn-group">
+                <!-- Hits our new variant endpoints -->
+                <a href="/add/{{ card['id'] }}/normal" class="add-btn btn-normal">+ Normal</a>
+                <a href="/add/{{ card['id'] }}/reverse" class="add-btn btn-reverse">+ Reverse</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        window.onload = function() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+    </script>
+</body>
+</html>
