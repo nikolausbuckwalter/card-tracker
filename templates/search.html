@@ -4,41 +4,96 @@
     <meta charset="UTF-8">
     <title>Search: {{ query }}</title>
     <style>
-        body { font-family: sans-serif; background-color: #f4f4f9; padding: 20px; max-width: 1200px; margin: auto; }
+        /* Light/Dark Theme Support */
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+            --card-bg: white;
+            --link-color: #333;
+        }
+        .dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --link-color: #81c784;
+        }
+        body { font-family: sans-serif; background-color: var(--bg-color); color: var(--text-color); padding: 20px; max-width: 1200px; margin: auto; transition: 0.3s;}
         .header { display: flex; justify-content: space-between; align-items: center; }
         .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
-        .card-container { background: white; padding: 10px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card-container { background: var(--card-bg); padding: 10px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .card-image { max-width: 100%; height: auto; border-radius: 5px; }
-        .add-btn { background-color: #4CAF50; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 10px;}
-        .add-btn:hover { background-color: #45a049; }
-        .owned-badge { background-color: #2196F3; color: white; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;}
+        
+        /* New Button Group Layout */
+        .btn-group { display: flex; justify-content: space-around; margin-top: 10px; }
+        .add-btn { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 12px; font-weight: bold; color: white;}
+        .btn-normal { background-color: #4CAF50; }
+        .btn-normal:hover { background-color: #45a049; }
+        .btn-reverse { background-color: #9C27B0; }
+        .btn-reverse:hover { background-color: #7B1FA2; }
+        
+        /* Variant Badges */
+        .badges { display: flex; justify-content: center; gap: 5px; margin-top: 5px;}
+        .badge { padding: 3px 6px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+        .badge-normal { background-color: #2196F3; }
+        .badge-reverse { background-color: #9C27B0; }
+        .theme-btn { padding: 10px 15px; cursor: pointer; border-radius: 4px; border: 1px solid var(--text-color); background: var(--card-bg); color: var(--text-color); font-weight: bold;}
     </style>
 </head>
 <body>
 
     <div class="header">
         <h1>Results for "{{ query }}"</h1>
-        <a href="/" style="font-size: 18px; text-decoration: none; color: #333;">&larr; Back to Dashboard</a>
+        <div>
+            <button class="theme-btn" onclick="toggleTheme()" style="margin-right: 15px;">🌗 Theme</button>
+            <a href="/" style="font-size: 18px; text-decoration: none; color: var(--link-color);">&larr; Back to Dashboard</a>
+        </div>
     </div>
 
     <div class="grid-container">
         {% for card in results %}
         <div class="card-container">
-            <!-- Displays the actual image of the card -->
             <img src="{{ card['image_url'] }}" alt="{{ card['name'] }}" class="card-image">
             <h4>{{ card['name'] }}</h4>
-            <p style="font-size: 14px; color: #666;">{{ card['set_name'] }} - {{ card['number'] }}</p>
+            <p style="font-size: 14px; color: gray;">{{ card['set_name'] }} - #{{ card['number'] }}</p>
             
-            {% if card['owned_qty'] > 0 %}
-                <p class="owned-badge">Owned: {{ card['owned_qty'] }}</p>
-            {% endif %}
+            <!-- Shows variant quantities if you own them -->
+            <div class="badges">
+                {% if card['normal_qty'] > 0 %}
+                    <span class="badge badge-normal">Norm: {{ card['normal_qty'] }}</span>
+                {% endif %}
+                {% if card['reverse_qty'] > 0 %}
+                    <span class="badge badge-reverse">Rev: {{ card['reverse_qty'] }}</span>
+                {% endif %}
+            </div>
             
-            <br>
-            <!-- Clicking this hits our backend route to increment the database -->
-            <a href="/add/{{ card['id'] }}" class="add-btn">+ Add</a>
+            <!-- Add and Remove Buttons for both Variants -->
+            <div class="btn-group">
+                <!-- Normal Buttons -->
+                <div style="display: flex; gap: 2px;">
+                    <a href="/remove/{{ card['id'] }}/normal" class="add-btn btn-normal" style="background-color: #d32f2f;">-</a>
+                    <a href="/add/{{ card['id'] }}/normal" class="add-btn btn-normal">Norm</a>
+                </div>
+                
+                <!-- Reverse Buttons -->
+                <div style="display: flex; gap: 2px;">
+                    <a href="/remove/{{ card['id'] }}/reverse" class="add-btn btn-reverse" style="background-color: #d32f2f;">-</a>
+                    <a href="/add/{{ card['id'] }}/reverse" class="add-btn btn-reverse">Rev</a>
+                </div>
+            </div>
         </div>
         {% endfor %}
     </div>
 
+    <!-- Dark Mode Script -->
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) { localStorage.setItem('theme', 'dark'); } 
+            else { localStorage.setItem('theme', 'light'); }
+        }
+        window.onload = function() {
+            if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); }
+        }
+    </script>
 </body>
 </html>

@@ -111,3 +111,26 @@ async def add_card(request: Request, card_id: str, variant: str):
     conn.close()
     return RedirectResponse(url=request.headers.get("referer", "/"), status_code=302)
 
+@app.get("/remove/{card_id}/{variant}")
+async def remove_card(request: Request, card_id: str, variant: str):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    if variant == "reverse":
+        cursor.execute('''
+            UPDATE User_Collection 
+            SET reverse_qty = MAX(0, reverse_qty - 1) 
+            WHERE card_id = ?
+        ''', (card_id,))
+    else:
+        cursor.execute('''
+            UPDATE User_Collection 
+            SET normal_qty = MAX(0, normal_qty - 1) 
+            WHERE card_id = ?
+        ''', (card_id,))
+    
+    conn.commit()
+    conn.close()
+    return RedirectResponse(url=request.headers.get("referer", "/"), status_code=302)
+
+

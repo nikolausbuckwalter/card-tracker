@@ -74,10 +74,19 @@
             </div>
             
             <div class="btn-group">
-                <!-- Hits our new variant endpoints -->
-                <a href="/add/{{ card['id'] }}/normal" class="add-btn btn-normal">+ Normal</a>
-                <a href="/add/{{ card['id'] }}/reverse" class="add-btn btn-reverse">+ Reverse</a>
+                <!-- Normal Buttons -->
+                <div style="display: flex; gap: 2px;">
+                    <a href="/remove/{{ card['id'] }}/normal" class="add-btn btn-normal" style="background-color: #d32f2f;">-</a>
+                    <a href="/add/{{ card['id'] }}/normal" class="add-btn btn-normal">Norm</a>
+                </div>
+                
+                <!-- Reverse Buttons -->
+                <div style="display: flex; gap: 2px;">
+                    <a href="/remove/{{ card['id'] }}/reverse" class="add-btn btn-reverse" style="background-color: #d32f2f;">-</a>
+                    <a href="/add/{{ card['id'] }}/reverse" class="add-btn btn-reverse">Rev</a>
+                </div>
             </div>
+
         </div>
         {% endfor %}
     </div>
